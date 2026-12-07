@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Geoportal y Portafolio Profesional - Ing. Hector Hugo Añamuro Luque</title>
+
+  <!-- OpenLayers CSS y JS (Bundle UMD estable con respaldo automático) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v8.2.0/ol.css">
+  <script src="https://cdn.jsdelivr.net/npm/ol@v8.2.0/dist/ol.js" onerror="cargarRespaldoOL()"></script>
+  <script>
+    function cargarRespaldoOL() {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'https://cdnjs.cloudflare.com/ajax/libs/openlayers/6.15.1/ol.min.css';
+      document.head.appendChild(link);
+
+      const script = document.createElement('script');
+      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/openlayers/6.15.1/ol.min.js';
+      document.head.appendChild(script);
+    }
+  </script>
+
+  <!-- Tailwind CSS y Fuente Inter -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Estilos específicos para sliders de opacidad en OpenLayers */
+    input[type="range"] {
+      accent-color: #1b6ca8;
+      cursor: pointer;
+    }
+
+    /* Asegurar altura fluida del contenedor del mapa OpenLayers */
+    #ol-map {
+      width: 100%;
+      height: 540px;
+    }
+
+    @media (max-width: 640px) {
+      #ol-map {
+        height: 400px;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- ======================================================================= -->
+  <!-- ENCABEZADO INSTITUCIONAL Y NAVEGACIÓN POR PESTAÑAS                      -->
+  <!-- ======================================================================= -->
+  <header class="bg-gradient-to-r from-[#0f3d5e] via-[#15527d] to-[#1b6ca8] text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-5">
+        <div>
+          <span class="inline-flex items-center gap-2 bg-white/15 text-sky-100 text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full border border-white/20 mb-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            GEOPORTAL • Estándares OGC (WMS / WFS) &amp; QGIS Cloud
+          </span>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">
+            Geoportal OGC y Portafolio Profesional
+          </h1>
+          <p class="text-sky-100 text-xs sm:text-sm mt-1">
+            Ing. M.Sc. Hector Hugo Añamuro Luque — Servidor <code class="bg-slate-900/40 px-1.5 py-0.5 rounded text-emerald-300">geoserver.idesinde.com:8443</code>
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs bg-slate-900/30 border border-white/15 px-3.5 py-2 rounded-xl self-start md:self-center">
+          <span class="text-sky-200">Workspace:</span>
+          <strong class="text-white font-mono">anamuro</strong>
+        </div>
+      </div>
+
+      <!-- Barra de 4 Pestañas -->
+      <nav class="flex flex-wrap gap-1.5 sm:gap-2" role="tablist" aria-label="Secciones del Geoportal">
+        <button
+          type="button"
+          role="tab"
+          aria-selected="true"
+          onclick="abrirTab('tab-cv', this)"
+          class="tab-btn active bg-slate-100 text-[#0f3d5e] font-semibold text-xs sm:text-sm px-4 py-2.5 sm:px-5 sm:py-3 rounded-t-xl transition cursor-pointer shadow-sm"
+        >
+          1. Currículum Vitae
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          onclick="abrirTab('tab-ol', this)"
+          class="tab-btn bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 sm:px-5 sm:py-3 rounded-t-xl transition cursor-pointer"
+        >
+          2. Visor OpenLayers (WMS)
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          onclick="abrirTab('tab-wfs', this)"
+          class="tab-btn bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 sm:px-5 sm:py-3 rounded-t-xl transition cursor-pointer"
+        >
+          3. Descarga de Capas Vectoriales 
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          onclick="abrirTab('tab-qgis', this)"
+          class="tab-btn bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 sm:px-5 sm:py-3 rounded-t-xl transition cursor-pointer"
+        >
+          4. Mapa QGIS Cloud
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- CONTENEDOR PRINCIPAL DE PESTAÑAS                                        -->
+  <!-- ======================================================================= -->
+  <main id="main-container" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 transition-all duration-200">
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 1: CURRÍCULUM VITAE                                           -->
+    <!-- ===================================================================== -->
+    <section id="tab-cv" class="tab-panel bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-8 space-y-6">
+      <div class="border-b-2 border-[#1b6ca8] pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <h2 class="text-lg sm:text-xl font-bold text-[#0f3d5e]">
+          Perfil Profesional y Trayectoria Académica
+        </h2>
+        <span class="text-xs font-semibold text-sky-900 bg-sky-50 border border-sky-200 px-3 py-1 rounded-full self-start sm:self-auto">
+          CIP • Evaluador de Riesgos CENEPRED
+        </span>
+      </div>
+
+      <!-- Tarjeta Principal con Fotografía -->
+      <div class="flex flex-col md:flex-row items-center md:items-start gap-6 bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6">
+        <img
+          src="https://hugoaluque.nom.pe/img/perfil.jpg"
+          alt="Ing. M.Sc. Hector Hugo Añamuro Luque"
+          onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=Hector+Hugo+Anamuro&background=1b6ca8&color=fff&size=240&bold=true';"
+          class="w-32 h-32 sm:w-36 sm:h-36 rounded-full object-cover border-4 border-[#1b6ca8] shadow-md shrink-0"
+        >
+        <div class="space-y-3 text-center md:text-left">
+          <div>
+            <h3 class="text-xl sm:text-2xl font-bold text-[#0f3d5e]">
+              Ing. M.Sc. Hector Hugo Añamuro Luque
+            </h3>
+            <p class="text-sm sm:text-base font-semibold text-[#1b6ca8] mt-0.5">
+              Ingeniero Sanitario y Ambiental | Directivo del Colegio de Ingenieros del Perú - Puno
+            </p>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Docente universitario e investigador especializado en procesamiento de imágenes satelitales (ópticas, SAR y LiDAR), modelamiento hidrológico y ambiental, infraestructura de datos espaciales (IDE) y dinámica ecológica de ecosistemas altoandinos en la cuenca del Lago Titicaca.
+          </p>
+          <div class="flex flex-wrap justify-center md:justify-start gap-2 pt-1">
+            <span class="bg-sky-100 text-sky-900 text-xs font-semibold px-3 py-1 rounded-full">Doctorando en Geografía y Desarrollo Sostenible (UMSA)</span>
+            <span class="bg-sky-100 text-sky-900 text-xs font-semibold px-3 py-1 rounded-full">M.Sc. Ingeniería de Recursos Hídricos (UNAP)</span>
+            <span class="bg-emerald-100 text-emerald-900 text-xs font-semibold px-3 py-1 rounded-full">Docente Universitario UNAJ</span>
+            <span class="bg-emerald-100 text-emerald-900 text-xs font-semibold px-3 py-1 rounded-full">Miembro Fundador QGIS Perú</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cuadrícula de Hitos del CV -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Formación Académica -->
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs space-y-4">
+          <h4 class="text-base font-bold text-[#0f3d5e] border-l-4 border-[#16a085] pl-3">
+            Formación Académica y Posgrado
+          </h4>
+          <div class="space-y-3 text-sm">
+            <div class="border-b border-slate-100 pb-2.5">
+              <div class="font-bold text-slate-900">Doctorando en Geografía y Desarrollo Sostenible</div>
+              <div class="text-xs font-semibold text-[#1b6ca8]">Universidad Mayor de San Andrés (UMSA - Bolivia) • 2025 – 2028</div>
+            </div>
+            <div class="border-b border-slate-100 pb-2.5">
+              <div class="font-bold text-slate-900">Maestría en Teledetección y Sistemas de Información Geográfica</div>
+              <div class="text-xs font-semibold text-[#1b6ca8]">Universidad Andina Simón Bolívar (Bolivia) • 2025 – 2026</div>
+            </div>
+            <div class="border-b border-slate-100 pb-2.5">
+              <div class="font-bold text-slate-900">Maestro en Ciencias en Ingeniería de Recursos Hídricos</div>
+              <div class="text-xs font-semibold text-[#1b6ca8]">Universidad Nacional del Altiplano (UNAP) • 2024</div>
+            </div>
+            <div class="border-b border-slate-100 pb-2.5">
+              <div class="font-bold text-slate-900">Evaluador de Riesgos Originados por Fenómenos Naturales</div>
+              <div class="text-xs font-semibold text-[#1b6ca8]">Universidad Continental – CENEPRED • 2024</div>
+            </div>
+            <div>
+              <div class="font-bold text-slate-900">Ingeniero Sanitario y Ambiental</div>
+              <div class="text-xs font-semibold text-[#1b6ca8]">Universidad Andina Néstor Cáceres Velásquez (UANCV) • 2020</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hitos de Carrera Profesional -->
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs space-y-4">
+          <h4 class="text-base font-bold text-[#0f3d5e] border-l-4 border-[#16a085] pl-3">
+            Hitos de Carrera Profesional
+          </h4>
+          <div class="space-y-3 text-sm">
+            <div class="border-b border-slate-100 pb-2.5">
+              <div class="font-bold text-slate-900">Docente Contratado B1 — Escuela Prof. de Ing. Ambiental y Forestal</div>
+              <div class="text-xs font-semibold text-[#1b6ca8]">Universidad Nacional de Juliaca (UNAJ) • 2024 – Actualidad</div>
+              <p class="text-xs text-slate-600 mt-1">Cátedra universitaria y gestión académica en Geomática Aplicada, SIG y Teledetección.</p>
+            </div>
+            <div class="border-b border-slate-100 pb-2.5">
+              <div class="font-bold text-slate-900">Especialista en Ingeniería Ambiental y Teledetección</div>
+              <div class="text-xs font-semibold text-[#1b6ca8]">Proyecto Especial Binacional Lago Titicaca (PEBLT) • 2021 – 2024</div>
+              <p class="text-xs text-slate-600 mt-1">Sistematización espacial e hidrológica, análisis satelital y cartografía temática de recursos hídricos.</p>
+            </div>
+            <div class="border-b border-slate-100 pb-2.5">
+              <div class="font-bold text-slate-900">Especialista en Procesamiento y Programación de Imágenes Satelitales</div>
+              <div class="text-xs font-semibold text-[#1b6ca8]">Universidad Nacional de Moquegua (UNAM) • 2024</div>
+              <p class="text-xs text-slate-600 mt-1">Análisis multitemporal de dinámica espacial de bofedales altoandinos.</p>
+            </div>
+            <div>
+              <div class="font-bold text-slate-900">Asistencia Técnica Cartográfica e Investigación en Teledetección</div>
+              <div class="text-xs font-semibold text-[#1b6ca8]">INAIGEM &amp; ÁPCENDA – UNAP • 2016 – 2023</div>
+              <p class="text-xs text-slate-600 mt-1">Sistematización de bases de datos SIG y monitoreo satelital de ecosistemas de montaña e incendios forestales.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cursos Especializados y Docencia -->
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs space-y-4">
+          <h4 class="text-base font-bold text-[#0f3d5e] border-l-4 border-[#16a085] pl-3">
+            Cursos Especializados y Docencia de Posgrado
+          </h4>
+          <div class="space-y-2.5 text-sm">
+            <div class="border-b border-slate-100 pb-2">
+              <div class="font-bold text-slate-900">Docente Invitado — Módulo Teledetección RADAR y LiDAR</div>
+              <div class="text-xs text-slate-600">Maestría en SIG – Escuela de Negocios ESAM / UNSXX (Bolivia) • 2024</div>
+            </div>
+            <div class="border-b border-slate-100 pb-2">
+              <div class="font-bold text-slate-900">Especialización en Gestión Integrada de Recursos Hídricos (360 hrs)</div>
+              <div class="text-xs text-slate-600">Gerencia de Autoridad Ambiental – UNAP • 2023 – 2024</div>
+            </div>
+            <div class="border-b border-slate-100 pb-2">
+              <div class="font-bold text-slate-900">Deep Learning Aplicado a Imágenes Satelitales y Mapeo SAR</div>
+              <div class="text-xs text-slate-600">Agencia Espacial del Perú (CONIDA) • 2021 – 2022</div>
+            </div>
+            <div class="border-b border-slate-100 pb-2">
+              <div class="font-bold text-slate-900">Geoportales Web y Bases de Datos Espaciales con PostGIS</div>
+              <div class="text-xs text-slate-600">Centro de Altos Estudios en Geomática (CAEG) • 2021 – 2022</div>
+            </div>
+            <div>
+              <div class="font-bold text-slate-900">Google Earth Engine Aplicado a Recursos Hídricos y Climatología</div>
+              <div class="text-xs text-slate-600">UNALM &amp; CONAE (Argentina) • 2020 – 2022</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Publicaciones e Intereses -->
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs space-y-4">
+          <h4 class="text-base font-bold text-[#0f3d5e] border-l-4 border-[#16a085] pl-3">
+            Publicaciones Científicas e Intereses de Investigación
+          </h4>
+          <div class="space-y-3 text-sm">
+            <div class="border-b border-slate-100 pb-2">
+              <div class="font-bold text-slate-900">Dinámica de la regeneración de pastizales altoandinos tras un incendio en Puno, Perú</div>
+              <div class="text-xs text-[#1b6ca8] font-semibold">Revista Ecología Aplicada – UNALM (2025) • DOI: 10.21704/vc7sxd48</div>
+            </div>
+            <div class="border-b border-slate-100 pb-2">
+              <div class="font-bold text-slate-900">Wildfires Monitoring in the Titicaca National Reserve using Landsat Imagery</div>
+              <div class="text-xs text-[#1b6ca8] font-semibold">Capítulo de Libro (2021) • ISBN: 978-612-00-6283-8</div>
+            </div>
+            <div>
+              <div class="font-bold text-slate-900 mb-1.5">Intereses Académicos y Tecnológicos</div>
+              <ul class="text-xs text-slate-600 space-y-1 list-disc list-inside">
+                <li>Teledetección óptica, radar (SAR), LiDAR y computación en la nube (Google Earth Engine).</li>
+                <li>Monitoreo de calidad de agua y eutrofización en el Lago Titicaca y Laguna Arapa.</li>
+                <li>Infraestructura de Datos Espaciales (IDE), servicios OGC (WMS/WFS/WCS) y WebGIS abierto.</li>
+                <li>Modelamiento hidrológico (SWAT, GR2M) y conservación de ecosistemas altoandinos.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 2: VISOR OPENLAYERS CON SLIDERS DE TRANSPARENCIA              -->
+    <!-- ===================================================================== -->
+    <section id="tab-ol" class="tab-panel hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-8 space-y-5">
+      <div class="border-b-2 border-[#1b6ca8] pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <h2 class="text-lg sm:text-xl font-bold text-[#0f3d5e]">
+          Visor Cartográfico OpenLayers — Control de Transparencia WMS
+        </h2>
+        <button
+          type="button"
+          onclick="centrarEnJuliaca()"
+          class="inline-flex items-center gap-1.5 bg-sky-50 hover:bg-sky-100 text-[#0f3d5e] border border-sky-200 text-xs font-semibold px-3.5 py-2 rounded-xl transition cursor-pointer self-start sm:self-auto"
+        >
+          Centrar en Juliaca (EPSG:32719)
+        </button>
+      </div>
+
+      <p class="text-sm text-slate-600">
+        Visualización interactiva de las 4 capas mediante <strong>OpenLayers</strong> conectadas al servicio WMS de <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-800">geoserver.idesinde.com:8443</code>. Ajuste los deslizadores para modificar la opacidad de cada capa en tiempo real.
+      </p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Panel Lateral de Controles de Opacidad (4 capas) -->
+        <div class="lg:col-span-4 bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+          <h3 class="text-sm font-bold text-[#0f3d5e] uppercase tracking-wider pb-1 border-b border-slate-200">
+            Capas Activas y Opacidad
+          </h3>
+
+          <!-- Capa 1: Puntos -->
+          <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-2xs space-y-2">
+            <label class="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-800 cursor-pointer">
+              <span class="flex items-center gap-2">
+                <input type="checkbox" checked onchange="toggleLayer('puntos', this.checked)" class="rounded text-[#1b6ca8] w-4 h-4">
+                1. Puntos (Centro Poblado)
+              </span>
+              <span class="text-[11px] font-mono bg-amber-100 text-amber-800 px-2 py-0.5 rounded">WMS</span>
+            </label>
+            <div class="flex items-center gap-2.5 text-xs text-slate-500">
+              <span>Opacidad:</span>
+              <input type="range" min="0" max="1" step="0.05" value="1" oninput="setLayerOpacity('puntos', this.value, 'val-puntos')" class="flex-1">
+              <span id="val-puntos" class="font-mono font-semibold text-slate-700 w-10 text-right">100%</span>
+            </div>
+          </div>
+
+          <!-- Capa 2: Líneas -->
+          <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-2xs space-y-2">
+            <label class="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-800 cursor-pointer">
+              <span class="flex items-center gap-2">
+                <input type="checkbox" checked onchange="toggleLayer('lineas', this.checked)" class="rounded text-[#1b6ca8] w-4 h-4">
+                2. Líneas (Ríos Juliaca)
+              </span>
+              <span class="text-[11px] font-mono bg-sky-100 text-sky-800 px-2 py-0.5 rounded">WMS</span>
+            </label>
+            <div class="flex items-center gap-2.5 text-xs text-slate-500">
+              <span>Opacidad:</span>
+              <input type="range" min="0" max="1" step="0.05" value="1" oninput="setLayerOpacity('lineas', this.value, 'val-lineas')" class="flex-1">
+              <span id="val-lineas" class="font-mono font-semibold text-slate-700 w-10 text-right">100%</span>
+            </div>
+          </div>
+
+          <!-- Capa 3: Polígonos -->
+          <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-2xs space-y-2">
+            <label class="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-800 cursor-pointer">
+              <span class="flex items-center gap-2">
+                <input type="checkbox" checked onchange="toggleLayer('poligonos', this.checked)" class="rounded text-[#1b6ca8] w-4 h-4">
+                3. Polígonos (Límite Juliaca)
+              </span>
+              <span class="text-[11px] font-mono bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">WMS</span>
+            </label>
+            <div class="flex items-center gap-2.5 text-xs text-slate-500">
+              <span>Opacidad:</span>
+              <input type="range" min="0" max="1" step="0.05" value="0.75" oninput="setLayerOpacity('poligonos', this.value, 'val-poligonos')" class="flex-1">
+              <span id="val-poligonos" class="font-mono font-semibold text-slate-700 w-10 text-right">75%</span>
+            </div>
+          </div>
+
+          <!-- Capa 4: Mapa Base -->
+          <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-2xs space-y-2">
+            <label class="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-800 cursor-pointer">
+              <span class="flex items-center gap-2">
+                <input type="checkbox" checked onchange="toggleLayer('base', this.checked)" class="rounded text-[#1b6ca8] w-4 h-4">
+                4. Mapa Base (Google Hybrid)
+              </span>
+              <span class="text-[11px] font-mono bg-slate-200 text-slate-700 px-2 py-0.5 rounded">XYZ</span>
+            </label>
+            <div class="flex items-center gap-2.5 text-xs text-slate-500">
+              <span>Opacidad:</span>
+              <input type="range" min="0" max="1" step="0.05" value="1" oninput="setLayerOpacity('base', this.value, 'val-base')" class="flex-1">
+              <span id="val-base" class="font-mono font-semibold text-slate-700 w-10 text-right">100%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contenedor del Mapa OpenLayers -->
+        <div class="lg:col-span-8">
+          <div id="ol-map" class="rounded-xl border border-slate-300 shadow-inner overflow-hidden bg-slate-200"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 3: GESTIÓN DE DESCARGAS VECTORIALES POR ESTUDIANTE            -->
+    <!-- ===================================================================== -->
+    <section id="tab-wfs" class="tab-panel hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-8 space-y-5">
+      <div class="border-b-2 border-[#1b6ca8] pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <h2 class="text-lg sm:text-xl font-bold text-[#0f3d5e]">
+          Gestión de Descargas Vectoriales por Estudiante (WFS GetFeature)
+        </h2>
+        <span class="text-xs font-semibold text-emerald-900 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full self-start sm:self-auto">
+          KML • Shapefile • GeoJSON • GML
+        </span>
+      </div>
+
+      <!-- Barra de Estado y Buscador -->
+      <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-4 flex flex-col gap-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="text-xs sm:text-sm font-semibold text-[#0f3d5e]">
+              Servidor OGC: <code class="bg-white px-2 py-0.5 rounded border border-sky-200 text-slate-800">https://geoserver.idesinde.com:8443/geoserver/wfs</code>
+            </div>
+            <p id="wfs-status-text" class="text-xs text-slate-600">
+              Consultando catálogo completo de espacios de trabajo y capas desde WFS GetCapabilities...
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+            <input
+              type="text"
+              id="filtro-estudiante"
+              placeholder="Filtrar por apellido o capa..."
+              oninput="filtrarEstudiantes(this.value)"
+              class="w-full sm:w-64 px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1b6ca8]"
+            >
+            <button
+              type="button"
+              onclick="cargarCatalogoWFS(true)"
+              class="px-3.5 py-2 bg-[#1b6ca8] hover:bg-[#0f3d5e] text-white text-xs font-semibold rounded-xl transition cursor-pointer shrink-0"
+            >
+              Recargar WFS
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel de respaldo manual si el navegador bloquea CORS en el entorno de vista previa -->
+        <div id="cors-fallback-box" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span>
+              <strong>Nota de conexión (CORS / Certificado):</strong> El navegador bloqueó la lectura cruzada del catálogo desde este dominio. Abre <a href="https://geoserver.idesinde.com:8443/geoserver/ows?service=wms&version=1.3.0&request=GetCapabilities" target="_blank" rel="noopener" class="underline font-bold text-[#0f3d5e]">este enlace de WMS 1.3.0 GetCapabilities</a>, copia el texto (`Ctrl+A` y `Ctrl+C`) y pégalo aquí o sube el archivo XML para listar automáticamente <strong>todos los espacios de trabajo</strong>:
+            </span>
+            <label class="inline-flex items-center gap-1.5 bg-amber-600 hover:bg-amber-700 text-white font-semibold px-3 py-1.5 rounded-lg cursor-pointer shrink-0">
+              <span>Subir XML</span>
+              <input type="file" accept=".xml,text/xml" onchange="procesarArchivoXML(event)" class="hidden">
+            </label>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <textarea
+              id="xml-paste-input"
+              rows="2"
+              placeholder="O pega aquí directamente el contenido XML de WMS 1.3.0 GetCapabilities para extraer todos los espacios de trabajo..."
+              class="flex-1 p-2 bg-white border border-amber-300 rounded-lg text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
+            ></textarea>
+            <button
+              type="button"
+              onclick="procesarTextoXML()"
+              class="px-4 py-2 bg-[#0f3d5e] hover:bg-[#1b6ca8] text-white font-semibold rounded-lg cursor-pointer shrink-0"
+            >
+              Extraer Todos los Workspaces
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cuadrícula de Tarjetas por Estudiante -->
+      <div id="students-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 4: MAPA INTERACTIVO QGIS CLOUD                                -->
+    <!-- ===================================================================== -->
+    <section id="tab-qgis" class="tab-panel hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-3">
+      <div class="border-b-2 border-[#1b6ca8] pb-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-[#0f3d5e]">
+            Proyecto Cartográfico Publicado en QGIS Cloud
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+            Proyecto <strong class="text-slate-900">capas</strong> (<code class="bg-slate-100 px-1.5 py-0.5 rounded">tomas</code>, <code class="bg-slate-100 px-1.5 py-0.5 rounded">canales</code>, <code class="bg-slate-100 px-1.5 py-0.5 rounded">regiones</code>) con mapa base <strong class="text-slate-900">Satellite</strong>.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <button
+            type="button"
+            onclick="restaurarZoomQgisCloud()"
+            class="inline-flex items-center gap-1.5 bg-sky-50 hover:bg-sky-100 text-[#0f3d5e] border border-sky-200 text-xs font-semibold px-3.5 py-2 rounded-xl transition cursor-pointer"
+          >
+            Restaurar Vista (1:2,000,000)
+          </button>
+          <a
+            href="https://qgiscloud.com/hugoaluque/capas/?t=capas&l=tomas%2Ccanales%2Cregiones&bl=Satellite&e=-8350000%2C-2000000%2C-7350000%2C-1450000&s=2000000"
+            target="_blank"
+            rel="noopener"
+            class="inline-flex items-center gap-1.5 bg-[#1b6ca8] hover:bg-[#0f3d5e] text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-xs transition"
+          >
+            <span>Abrir en ventana completa</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="w-full h-[78vh] min-h-[680px] rounded-xl border border-slate-300 overflow-hidden shadow-inner bg-slate-100">
+        <iframe
+          id="qgis-cloud-iframe"
+          src="https://qgiscloud.com/hugoaluque/capas/?t=capas&l=tomas%2Ccanales%2Cregiones&bl=Satellite&e=-8350000%2C-2000000%2C-7350000%2C-1450000&s=2000000"
+          title="Mapa QGIS Cloud - Ing. Hector Hugo Añamuro Luque"
+          class="w-full h-full border-0"
+          allowfullscreen
+        ></iframe>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- PIE DE PÁGINA                                                           -->
+  <!-- ======================================================================= -->
+  <footer class="bg-[#0f3d5e] text-slate-200 text-xs py-4 px-4 sm:px-6 mt-auto">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>Geoportal OGC conectado a IDESINDE &amp; QGIS Cloud</span>
+      <span class="text-emerald-300 font-semibold">Ing. M.Sc. Hector Hugo Añamuro Luque • 2026</span>
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- LÓGICA INTERACTIVA (TABS, OPENLAYERS WMS Y CATÁLOGO WFS KML)            -->
+  <!-- ======================================================================= -->
+  <script>
+    // =========================================================================
+    // 1. NAVEGACIÓN ENTRE PESTAÑAS
+    // =========================================================================
+    let olMapInitialized = false;
+    let olMapInstance = null;
+
+    function abrirTab(tabId, btnElement) {
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.add('hidden');
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active', 'bg-slate-100', 'text-[#0f3d5e]', 'shadow-sm');
+        btn.classList.add('bg-white/15', 'hover:bg-white/25', 'text-white');
+        btn.setAttribute('aria-selected', 'false');
+      });
+
+      const activePanel = document.getElementById(tabId);
+      if (activePanel) {
+        activePanel.classList.remove('hidden');
+      }
+
+      // Expandir el ancho máximo del contenedor en la pestaña de QGIS Cloud para dar mayor área al mapa
+      const mainContainer = document.getElementById('main-container');
+      if (mainContainer) {
+        if (tabId === 'tab-qgis') {
+          mainContainer.classList.remove('max-w-7xl');
+          mainContainer.classList.add('max-w-[98%]');
+        } else {
+          mainContainer.classList.remove('max-w-[98%]');
+          mainContainer.classList.add('max-w-7xl');
+        }
+      }
+
+      if (btnElement) {
+        btnElement.classList.remove('bg-white/15', 'hover:bg-white/25', 'text-white');
+        btnElement.classList.add('active', 'bg-slate-100', 'text-[#0f3d5e]', 'shadow-sm');
+        btnElement.setAttribute('aria-selected', 'true');
+      }
+
+      if (tabId === 'tab-ol') {
+        if (!olMapInitialized) {
+          initOpenLayersMap();
+          olMapInitialized = true;
+        } else if (olMapInstance) {
+          setTimeout(() => olMapInstance.updateSize(), 120);
+        }
+      }
+    }
+
+    function restaurarZoomQgisCloud() {
+      const iframe = document.getElementById('qgis-cloud-iframe');
+      if (iframe) {
+        iframe.src = "https://qgiscloud.com/hugoaluque/capas/?t=capas&l=tomas%2Ccanales%2Cregiones&bl=Satellite&e=-8350000%2C-2000000%2C-7350000%2C-1450000&s=2000000";
+      }
+    }
+
+    // =========================================================================
+    // 2. VISOR OPENLAYERS CON SLIDERS DE TRANSPARENCIA
+    // =========================================================================
+    const GEOSERVER_WMS = "https://geoserver.idesinde.com:8443/geoserver/wms";
+    const CENTRO_JULIACA = [-70.42, -15.65];
+    const olLayers = {};
+
+    function initOpenLayersMap() {
+      if (typeof window.ol === 'undefined') {
+        const mapContainer = document.getElementById('ol-map');
+        mapContainer.innerHTML = '<div class="p-6 text-sm text-red-700 bg-red-50 rounded-xl">No se pudo cargar la librería OpenLayers desde el CDN. Verifique su conexión e intente nuevamente.</div>';
+        return;
+      }
+
+      // Capa 4: Mapa base Google Hybrid
+      olLayers.base = new ol.layer.Tile({
+        source: new ol.source.XYZ({
+          url: 'https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
+          attributions: '&copy; Google Maps'
+        }),
+        opacity: 1.0
+      });
+
+      // Capa 3: Polígonos (anamuro:limite_juliaca)
+      olLayers.poligonos = new ol.layer.Tile({
+        source: new ol.source.TileWMS({
+          url: GEOSERVER_WMS,
+          params: { 'LAYERS': 'anamuro:limite_juliaca', 'TILED': true, 'VERSION': '1.1.1' },
+          serverType: 'geoserver'
+        }),
+        opacity: 0.75
+      });
+
+      // Capa 2: Líneas (anamuro:rios)
+      olLayers.lineas = new ol.layer.Tile({
+        source: new ol.source.TileWMS({
+          url: GEOSERVER_WMS,
+          params: { 'LAYERS': 'anamuro:rios', 'TILED': true, 'VERSION': '1.1.1' },
+          serverType: 'geoserver'
+        }),
+        opacity: 1.0
+      });
+
+      // Capa 1: Puntos (anamuro:Centro_poblado)
+      olLayers.puntos = new ol.layer.Tile({
+        source: new ol.source.TileWMS({
+          url: GEOSERVER_WMS,
+          params: { 'LAYERS': 'anamuro:Centro_poblado', 'TILED': true, 'VERSION': '1.1.1' },
+          serverType: 'geoserver'
+        }),
+        opacity: 1.0
+      });
+
+      olMapInstance = new ol.Map({
+        target: 'ol-map',
+        layers: [
+          olLayers.base,
+          olLayers.poligonos,
+          olLayers.lineas,
+          olLayers.puntos
+        ],
+        view: new ol.View({
+          center: ol.proj.fromLonLat(CENTRO_JULIACA),
+          zoom: 9
+        })
+      });
+    }
+
+    function centrarEnJuliaca() {
+      if (olMapInstance) {
+        olMapInstance.getView().animate({
+          center: ol.proj.fromLonLat(CENTRO_JULIACA),
+          zoom: 9,
+          duration: 500
+        });
+      }
+    }
+
+    function toggleLayer(key, visible) {
+      if (olLayers[key]) {
+        olLayers[key].setVisible(visible);
+      }
+    }
+
+    function setLayerOpacity(key, value, labelId) {
+      const numVal = parseFloat(value);
+      if (olLayers[key]) {
+        olLayers[key].setOpacity(numVal);
+      }
+      document.getElementById(labelId).textContent = `${Math.round(numVal * 100)}%`;
+    }
+
+    // =========================================================================
+    // 3. GESTIÓN DE DESCARGAS KML POR ESTUDIANTE (CATÁLOGO COMPLETO DEL CURSO)
+    // =========================================================================
+    const GEOSERVER_BASE = "https://geoserver.idesinde.com:8443/geoserver";
+
+    // Catálogo completo extraído directamente de WMS 1.3.0 GetCapabilities (updateSequence 5535)
+    const CATALOGO_COMPLETO_ESTUDIANTES = {
+      "anamuro": [
+        { fullName: "anamuro:Centro_poblado", layerName: "Centro_poblado", title: "Centro poblado" },
+        { fullName: "anamuro:rios", layerName: "rios", title: "Río de la provincia de Juliaca" },
+        { fullName: "anamuro:limite_juliaca", layerName: "limite_juliaca", title: "Limite_Juliaca" }
+      ],
+      "arias": [
+        { fullName: "arias:nodos_vias", layerName: "nodos_vias", title: "nodos_vias" },
+        { fullName: "arias:ejes_vias", layerName: "ejes_vias", title: "ejes_vias" },
+        { fullName: "arias:lotes", layerName: "lotes", title: "lotes" },
+        { fullName: "arias:manzanas", layerName: "manzanas", title: "manzanas" }
+      ],
+      "cabana": [
+        { fullName: "cabana:nomenclatura_domiciliaria", layerName: "nomenclatura_domiciliaria", title: "Nomenclatura domiciliaria de cañaverales" },
+        { fullName: "cabana:Nomenclatura_vial", layerName: "Nomenclatura_vial", title: "Nomenclatura vial del cañaverales" },
+        { fullName: "cabana:manzanas_prediales", layerName: "manzanas_prediales", title: "manzanas_prediales" }
+      ],
+      "cassia": [
+        { fullName: "cassia:Baricentro", layerName: "Baricentro", title: "Baricentro de cada predio" },
+        { fullName: "cassia:vias", layerName: "vias", title: "Vias de la UV-299" },
+        { fullName: "cassia:Predio", layerName: "Predio", title: "Predios Censados UV-299" }
+      ],
+      "castaneta": [
+        { fullName: "castaneta:Puntos", layerName: "Puntos", title: "Puntos" },
+        { fullName: "castaneta:lineal", layerName: "lineal", title: "Vias de Huarina" },
+        { fullName: "castaneta:Poligonos", layerName: "Poligonos", title: "Poligonos" }
+      ],
+      "choque": [
+        { fullName: "choque:vertice_de_toponimia", layerName: "vertice_de_toponimia", title: "toponimia" },
+        { fullName: "choque:RVD_MAY_2022", layerName: "RVD_MAY_2022", title: "caminos_2022" },
+        { fullName: "choque:provincia_guarayos", layerName: "provincia_guarayos", title: "guarayos" }
+      ],
+      "ChuLao": [
+        { fullName: "ChuLao:puntos_parcelas", layerName: "puntos_parcelas", title: "puntos_parcelas" },
+        { fullName: "ChuLao:linderos_parcelas", layerName: "linderos_parcelas", title: "linderos_parcelas" },
+        { fullName: "ChuLao:aoi_parcelas", layerName: "aoi_parcelas", title: "aoi_parcelas" }
+      ],
+      "cogollo": [
+        { fullName: "cogollo:instituciones educativas", layerName: "instituciones educativas", title: "instituciones educativas" },
+        { fullName: "cogollo:infraestructura", layerName: "infraestructura", title: "infraestructura de alto impacto" },
+        { fullName: "cogollo:Inundacion", layerName: "Inundacion", title: "Inundacion" }
+      ],
+      "condarco": [
+        { fullName: "condarco:Vertices_La_Patrona", layerName: "Vertices_La_Patrona", title: "Vertices_La_Patrona" },
+        { fullName: "condarco:Ejes_Muestreo_LaPatrona", layerName: "Ejes_Muestreo_LaPatrona", title: "Ejes_Muestreo_LaPatrona" },
+        { fullName: "condarco:Limite_Predial_La_Patrona", layerName: "Limite_Predial_La_Patrona", title: "Limite_Predial_La_Patrona" }
+      ],
+      "cotrina": [
+        { fullName: "cotrina:comunidades_robore", layerName: "comunidades_robore", title: "comunidades_robore" },
+        { fullName: "cotrina:caminos_p", layerName: "caminos_p", title: "Caminos de Roboré" },
+        { fullName: "cotrina:limite_municipal_robore", layerName: "limite_municipal_robore", title: "limite_municipal_robore" }
+      ],
+      "davila": [
+        { fullName: "davila:alcantarillas", layerName: "alcantarillas", title: "alcantarillas - San Gabriel, Montufar" },
+        { fullName: "davila:vias", layerName: "vias", title: "Vias" },
+        { fullName: "davila:manzanas", layerName: "manzanas", title: "manzanas San Gabriel, Montufar" }
+      ],
+      "davila_tarea": [
+        { fullName: "davila_tarea:Poblados_Pichincha", layerName: "Poblados_Pichincha", title: "Poblados_Pichincha" },
+        { fullName: "davila_tarea:Vias_Pichincha", layerName: "Vias_Pichincha", title: "Vias_Pichincha" }
+      ],
+      "guerrero": [
+        { fullName: "guerrero:puntos", layerName: "puntos", title: "colegios oficiales de Buenaventura" },
+        { fullName: "guerrero:lineas", layerName: "lineas", title: "calles y carreras de Buenaventura" },
+        { fullName: "guerrero:poligonos", layerName: "poligonos", title: "perímetro urbano Buenaventura" }
+      ],
+      "guevara": [
+        { fullName: "guevara:Morfometria", layerName: "Morfometria", title: "Morfometria" },
+        { fullName: "guevara:reddrenajecuenca", layerName: "reddrenajecuenca", title: "Red de drenaje de la cuenca" },
+        { fullName: "guevara:Cuenca", layerName: "Cuenca", title: "Cuenca" }
+      ],
+      "lequepi": [
+        { fullName: "lequepi:presas_tarija", layerName: "presas_tarija", title: "Presas Tarija" },
+        { fullName: "lequepi:vias_tarija", layerName: "vias_tarija", title: "Vias Tarija" },
+        { fullName: "lequepi:municipio_tarija", layerName: "municipio_tarija", title: "Municipio Tarija" }
+      ],
+      "mamani": [
+        { fullName: "mamani:centro_poblados", layerName: "centro_poblados", title: "Centro_poblados" },
+        { fullName: "mamani:rios_tacna", layerName: "rios_tacna", title: "rios_tacna" },
+        { fullName: "mamani:tacna", layerName: "tacna", title: "Tacna" }
+      ],
+      "mita": [
+        { fullName: "mita:Centros Poblados", layerName: "Centros Poblados", title: "Centros Poblados" },
+        { fullName: "mita:Lauca", layerName: "Lauca", title: "Lauca" },
+        { fullName: "mita:Ayllus", layerName: "Ayllus", title: "Ayllus" }
+      ],
+      "navarro": [
+        { fullName: "navarro:eventos_de_riesgo", layerName: "eventos_de_riesgo", title: "Eventos de Riesgo subcuenca Rio Salado" },
+        { fullName: "navarro:red_de_drenaje", layerName: "red_de_drenaje", title: "Red de Drenaje" },
+        { fullName: "navarro:subcuenca_rio_salado", layerName: "subcuenca_rio_salado", title: "Subcuenca Rio Salado" },
+        { fullName: "navarro:zonificacion_climatica", layerName: "zonificacion_climatica", title: "Zonificación Climática" }
+      ],
+      "Payares": [
+        { fullName: "Payares:Peajes_Bolivar_UTM", layerName: "Peajes_Bolivar_UTM", title: "Peajes_Bolivar_UTM" },
+        { fullName: "Payares:Precipitacion", layerName: "Precipitacion", title: "Precipitación" },
+        { fullName: "Payares:Rios_Bolivar_UTM", layerName: "Rios_Bolivar_UTM", title: "Rios_Bolivar_UTM" },
+        { fullName: "Payares:Vias", layerName: "Vias", title: "Vias" },
+        { fullName: "Payares:Dpto_Bolivar_UTM", layerName: "Dpto_Bolivar_UTM", title: "Dpto_Bolivar_UTM" },
+        { fullName: "Payares:Municipios", layerName: "Municipios", title: "Municipios" }
+      ],
+      "perez": [
+        { fullName: "perez:delictivos", layerName: "delictivos", title: "delictivos" },
+        { fullName: "perez:vias", layerName: "vias", title: "Vias" },
+        { fullName: "perez:manzana", layerName: "manzana", title: "manzana" }
+      ],
+      "pinto": [
+        { fullName: "pinto:rios_ibarra", layerName: "rios_ibarra", title: "Ríos del cantón Ibarra" },
+        { fullName: "pinto:canton_ibarra", layerName: "canton_ibarra", title: "Polígono del cantón Ibarra" },
+        { fullName: "pinto:poblados_ibarra", layerName: "poblados_ibarra", title: "Poblados del cantón Ibarra" }
+      ],
+      "pinto_tarea_1": [
+        { fullName: "pinto_tarea_1:servicios_esenciales", layerName: "servicios_esenciales", title: "servicios_esenciales" },
+        { fullName: "pinto_tarea_1:red_vial", layerName: "red_vial", title: "red_vial" },
+        { fullName: "pinto_tarea_1:canton_ibarra", layerName: "canton_ibarra", title: "canton_ibarra" },
+        { fullName: "pinto_tarea_1:zonas_residenciales", layerName: "zonas_residenciales", title: "zonas_residenciales" }
+      ],
+      "ramirez": [
+        { fullName: "ramirez:CASAS_AZOGUES", layerName: "CASAS_AZOGUES", title: "CASAS_AZOGUES" },
+        { fullName: "ramirez:cv_azogues", layerName: "cv_azogues", title: "cv_azogues" },
+        { fullName: "ramirez:canton_azogues", layerName: "canton_azogues", title: "canton_azogues" }
+      ],
+      "ramos": [
+        { fullName: "ramos:ccpp_p", layerName: "ccpp_p", title: "ccpp_p" },
+        { fullName: "ramos:rios_l", layerName: "rios_l", title: "Rios Línea" },
+        { fullName: "ramos:lagos_a", layerName: "lagos_a", title: "lagos_a" }
+      ],
+      "retamoso": [
+        { fullName: "retamoso:punto_aeropuerto", layerName: "punto_aeropuerto", title: "Aeropuerto Santa Cruz de la Sierra" },
+        { fullName: "retamoso:vias_fundamentales", layerName: "vias_fundamentales", title: "Vias Fundamentales" },
+        { fullName: "retamoso:municipio_santacruz", layerName: "municipio_santacruz", title: "Municipio de Santa Cruz de la Sierra" }
+      ],
+      "salas": [
+        { fullName: "salas:PobladosCRPB", layerName: "PobladosCRPB", title: "PobladosCRPB" },
+        { fullName: "salas:rioscrpb", layerName: "rioscrpb", title: "Ríos cuenca del Peñas Blancas" },
+        { fullName: "salas:AreasPCRPB", layerName: "AreasPCRPB", title: "AreasPCRPB" }
+      ],
+      "sandoval": [
+        { fullName: "sandoval:puntos", layerName: "puntos", title: "puntos" },
+        { fullName: "sandoval:vias", layerName: "vias", title: "vias" },
+        { fullName: "sandoval:lotes", layerName: "lotes", title: "lotes" }
+      ],
+      "valenti": [
+        { fullName: "valenti:punto_area_verde", layerName: "punto_area_verde", title: "punto_area_verde" },
+        { fullName: "valenti:linea_ejes_via", layerName: "linea_ejes_via", title: "líneas ejes de vida" },
+        { fullName: "valenti:poligon_manzanos", layerName: "poligon_manzanos", title: "poligon_manzanos" }
+      ]
+    };
+
+    const WFS_URLS = [
+      `${GEOSERVER_BASE}/ows?service=wms&version=1.3.0&request=GetCapabilities`,
+      `${GEOSERVER_BASE}/ows?service=WFS&version=1.1.0&request=GetCapabilities`
+    ];
+
+    let catalogoEstudiantes = { ...CATALOGO_COMPLETO_ESTUDIANTES };
+
+    function parsearCapabilitiesXML(xmlText) {
+      const parser = new DOMParser();
+      const xmlDoc = parser.parseFromString(xmlText, "text/xml");
+      if (xmlDoc.getElementsByTagName("parsererror").length > 0) {
+        return null;
+      }
+
+      const agrupado = {};
+      const layers = xmlDoc.getElementsByTagNameNS("*", "Layer");
+
+      for (let i = 0; i < layers.length; i++) {
+        let nameNode = null;
+        let titleNode = null;
+        for (let j = 0; j < layers[i].children.length; j++) {
+          const child = layers[i].children[j];
+          if (child.localName === "Name") nameNode = child;
+          if (child.localName === "Title") titleNode = child;
+        }
+        if (!nameNode) continue;
+
+        const fullName = nameNode.textContent.trim();
+        if (!fullName.includes(":")) continue;
+
+        const [workspace, layerName] = fullName.split(":");
+        if (workspace.toLowerCase() === "sinde") continue;
+
+        if (!agrupado[workspace]) agrupado[workspace] = [];
+        if (!agrupado[workspace].some(c => c.fullName === fullName)) {
+          agrupado[workspace].push({
+            fullName: fullName,
+            layerName: layerName,
+            title: titleNode ? titleNode.textContent.trim() : layerName
+          });
+        }
+      }
+
+      return Object.keys(agrupado).length > 0 ? agrupado : null;
+    }
+
+    async function cargarCatalogoWFS(forzar = false) {
+      const statusEl = document.getElementById('wfs-status-text');
+      const fallbackBox = document.getElementById('cors-fallback-box');
+
+      const totalInicialWs = Object.keys(catalogoEstudiantes).length;
+      const totalInicialCapas = Object.values(catalogoEstudiantes).reduce((acc, arr) => acc + arr.length, 0);
+      statusEl.innerHTML = `Catálogo completo cargado: <strong>${totalInicialWs} espacios de trabajo</strong> y <strong>${totalInicialCapas} capas vectoriales</strong> listas para descarga en KML.`;
+      renderizarTarjetasEstudiantes(catalogoEstudiantes);
+
+      if (!forzar) return;
+
+      statusEl.textContent = "Intentando sincronización en vivo con GeoServer...";
+      for (const endpoint of WFS_URLS) {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 6000);
+          const response = await fetch(endpoint, { signal: controller.signal });
+          clearTimeout(timeoutId);
+
+          if (!response.ok) continue;
+          const xmlText = await response.text();
+          const agrupado = parsearCapabilitiesXML(xmlText);
+          if (agrupado) {
+            catalogoEstudiantes = agrupado;
+            if (fallbackBox) fallbackBox.classList.add('hidden');
+            const totalEstudiantes = Object.keys(catalogoEstudiantes).length;
+            const totalCapas = Object.values(catalogoEstudiantes).reduce((acc, arr) => acc + arr.length, 0);
+            statusEl.innerHTML = `Catálogo sincronizado en vivo: <strong>${totalEstudiantes} espacios de trabajo</strong> y <strong>${totalCapas} capas</strong> disponibles para descarga en KML.`;
+            renderizarTarjetasEstudiantes(catalogoEstudiantes);
+            return;
+          }
+        } catch (err) {
+          // Mantener catálogo incrustado si CORS bloquea la petición
+        }
+      }
+
+      statusEl.innerHTML = `Catálogo completo cargado (<strong>${totalInicialWs} espacios de trabajo</strong> y <strong>${totalInicialCapas} capas</strong>):`;
+    }
+
+    function procesarTextoXML() {
+      const textArea = document.getElementById('xml-paste-input');
+      const statusEl = document.getElementById('wfs-status-text');
+      if (!textArea || !textArea.value.trim()) return;
+
+      const agrupado = parsearCapabilitiesXML(textArea.value.trim());
+      if (agrupado) {
+        catalogoEstudiantes = agrupado;
+        const totalEstudiantes = Object.keys(catalogoEstudiantes).length;
+        const totalCapas = Object.values(catalogoEstudiantes).reduce((acc, arr) => acc + arr.length, 0);
+        statusEl.innerHTML = `Catálogo extraído del XML pegado: <strong>${totalEstudiantes} espacios de trabajo</strong> y <strong>${totalCapas} capas</strong> listas para descargar en KML.`;
+        renderizarTarjetasEstudiantes(catalogoEstudiantes);
+      } else {
+        statusEl.innerHTML = `<span class="text-red-700 font-semibold">El texto pegado no contiene una estructura XML válida de WMS/WFS GetCapabilities.</span>`;
+      }
+    }
+
+    function procesarArchivoXML(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const textArea = document.getElementById('xml-paste-input');
+        if (textArea) textArea.value = e.target.result;
+        procesarTextoXML();
+      };
+      reader.readAsText(file);
+    }
+
+    function descargarCapaWFS(fullName, selectId) {
+      const selectEl = document.getElementById(selectId);
+      const outputFormat = selectEl ? selectEl.value : "application/vnd.google-earth.kml+xml";
+      const wfsUrl = `${GEOSERVER_BASE}/wfs?service=WFS&version=1.0.0&request=GetFeature&typeName=${encodeURIComponent(fullName)}&outputFormat=${encodeURIComponent(outputFormat)}`;
+      window.open(wfsUrl, "_blank", "noopener");
+    }
+
+    function renderizarTarjetasEstudiantes(dataObj) {
+      const container = document.getElementById('students-container');
+      container.innerHTML = "";
+
+      const apellidosOrdenados = Object.keys(dataObj).sort((a, b) => a.localeCompare(b));
+
+      apellidosOrdenados.forEach((apellido, idxWs) => {
+        const capas = dataObj[apellido];
+        const card = document.createElement('div');
+        card.className = 'student-card bg-white border border-slate-200 rounded-xl p-4 shadow-2xs flex flex-col justify-between space-y-3';
+        card.setAttribute('data-apellido', apellido.toLowerCase());
+
+        let botonesHtml = "";
+        capas.forEach((capa, idxCapa) => {
+          const selectId = `fmt-${idxWs}-${idxCapa}`;
+          botonesHtml += `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 border border-slate-200 px-3 py-2 rounded-lg">
+              <span class="text-xs font-semibold text-slate-800 truncate flex-1" title="${capa.fullName} — ${capa.title}">
+                ${capa.layerName}
+              </span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <select
+                  id="${selectId}"
+                  aria-label="Formato de descarga para ${capa.layerName}"
+                  class="bg-white border border-slate-300 text-slate-700 text-[11px] font-semibold rounded-md px-2 py-1 focus:outline-none focus:ring-1 focus:ring-[#1b6ca8] cursor-pointer"
+                >
+                  <option value="application/vnd.google-earth.kml+xml" selected>KML (.kml)</option>
+                  <option value="shape-zip">Shapefile (.zip)</option>
+                  <option value="application/json">GeoJSON (.json)</option>
+                  <option value="GML3">GML 3.1 (.gml)</option>
+                </select>
+                <button
+                  type="button"
+                  onclick="descargarCapaWFS('${capa.fullName.replace(/'/g, "\\'")}', '${selectId}')"
+                  title="Descargar ${capa.fullName} en el formato seleccionado"
+                  class="bg-[#16a085] hover:bg-[#0e6655] text-white text-[11px] font-bold px-2.5 py-1 rounded-md transition cursor-pointer"
+                >
+                  Descargar ↓
+                </button>
+              </div>
+            </div>
+          `;
+        });
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2 mb-3">
+              <h4 class="text-sm font-bold text-[#0f3d5e] uppercase tracking-wide truncate">${apellido}</h4>
+              <span class="text-[11px] font-semibold bg-sky-50 text-sky-800 border border-sky-200 px-2.5 py-0.5 rounded-full shrink-0">
+                ${capas.length} capa(s)
+              </span>
+            </div>
+            <div class="space-y-2">${botonesHtml}</div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function filtrarEstudiantes(texto) {
+      const q = texto.toLowerCase().trim();
+      const cards = document.querySelectorAll('.student-card');
+      cards.forEach(card => {
+        const contenido = card.textContent.toLowerCase();
+        card.style.display = contenido.includes(q) ? 'flex' : 'none';
+      });
+    }
+
+    // Iniciar carga automática del catálogo al abrir la página
+    cargarCatalogoWFS();
+  </script>
+
+</body>
+</html>
